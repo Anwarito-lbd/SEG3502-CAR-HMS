@@ -9,7 +9,5 @@ import java.util.UUID
 class RegisterHikerImpl(
     private val memberFacade: MemberFacade
 ) : RegisterHiker {
-    override fun registerHiker(command: RegisterHikerDto): UUID {
-        TODO("Implémentation du cas d'utilisation à venir")
-    }
+    override fun registerHiker(command: RegisterHikerDto): UUID = memberFacade.registerHiker(command)
 }

@@ -13,15 +13,20 @@ class UpdateHikerImpl(
     private val memberFacade: MemberFacade,
     private val identityFacade: IdentityFacade
 ) : UpdateHiker {
-    override fun updateHikerProfile(command: UpdateHikerProfileDto): Boolean {
-        TODO("Implémentation du cas d'utilisation à venir")
-    }
+    override fun updateHikerProfile(command: UpdateHikerProfileDto): Boolean =
+        memberFacade.updateHikerProfile(command)
 
     override fun updateMembershipStatus(command: UpdateMembershipStatusDto): Boolean {
-        TODO("Implémentation du cas d'utilisation à venir")
+        requireAdministrator(identityFacade.isAdministrator(command.updatedBy))
+        return memberFacade.updateMembershipStatus(command)
     }
 
     override fun registerLeaderCertification(command: RegisterCertificationDto): Boolean {
-        TODO("Implémentation du cas d'utilisation à venir")
+        requireAdministrator(identityFacade.isAdministrator(command.approvedBy))
+        return memberFacade.registerLeaderCertification(command)
+    }
+
+    private fun requireAdministrator(isAdministrator: Boolean) {
+        if (!isAdministrator) throw DomainException("Opération réservée aux administrateurs du club")
     }
 }

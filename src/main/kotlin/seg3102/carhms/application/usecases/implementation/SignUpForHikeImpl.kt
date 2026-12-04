@@ -17,6 +17,20 @@ class SignUpForHikeImpl(
     private val emailService: EmailService
 ) : SignUpForHike {
     override fun signUpForHike(command: SignUpForHikeDto): SignUpResultDto {
-        TODO("Implémentation du cas d'utilisation à venir")
+        val hiker = memberFacade.getHiker(command.hikerId)
+        val outcome = hikeFacade.signUpHiker(command.hikeId, hiker)
+        val hike = hikeFacade.getHike(command.hikeId)
+        val message = if (outcome.registration.status == RegistrationStatus.CONFIRMED) {
+            notificationFacade.composeSignUpConfirmation(hike.title)
+        } else {
+            notificationFacade.composeWaitlistNotice(hike.title, outcome.waitlistPosition ?: 0)
+        }
+        emailService.send(hiker.email, message.subject, message.body)
+        return SignUpResultDto(
+            registrationId = outcome.registration.id,
+            status = outcome.registration.status,
+            waitlistPosition = outcome.waitlistPosition,
+            message = message.body
+        )
     }
 }

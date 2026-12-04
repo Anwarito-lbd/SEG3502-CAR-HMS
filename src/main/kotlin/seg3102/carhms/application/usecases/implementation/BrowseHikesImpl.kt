@@ -15,6 +15,23 @@ class BrowseHikesImpl(
     private val trailFacade: TrailFacade
 ) : BrowseHikes {
     override fun browseHikes(query: BrowseHikesQueryDto): List<HikeSummaryDto> {
-        TODO("Implémentation du cas d'utilisation à venir")
+        val hikerSkill = query.connectedHikerId?.let { memberFacade.getHiker(it).skillLevel }
+        val trailIds = query.trailName?.let { trailFacade.findTrailIdsByName(it) }
+        val criteria = HikeSearchCriteria(trailIds, query.date, query.difficulty, hikerSkill)
+        return hikeFacade.findOpenHikes(criteria).map { hike ->
+            val trail = trailFacade.getTrail(hike.trailId)
+            val organizer = memberFacade.getHiker(hike.organizerId)
+            HikeSummaryDto(
+                id = hike.id,
+                title = hike.title,
+                description = hike.description,
+                trailName = trail.name,
+                organizerName = organizer.fullName,
+                startDateTime = hike.schedule.startDateTime,
+                difficulty = hike.difficulty,
+                remainingSeats = hike.remainingSeats(),
+                status = hike.status
+            )
+        }
     }
 }

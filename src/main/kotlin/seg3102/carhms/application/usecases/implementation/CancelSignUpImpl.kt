@@ -15,6 +15,13 @@ class CancelSignUpImpl(
     private val emailService: EmailService
 ) : CancelSignUp {
     override fun cancelSignUp(command: CancelSignUpDto): Boolean {
-        TODO("Implémentation du cas d'utilisation à venir")
+        val outcome = hikeFacade.cancelSignUp(command.hikeId, command.hikerId)
+        outcome.promoted?.let { promoted ->
+            val hike = hikeFacade.getHike(command.hikeId)
+            val promotedHiker = memberFacade.getHiker(promoted.hikerId)
+            val message = notificationFacade.composePromotionNotice(hike.title)
+            emailService.send(promotedHiker.email, message.subject, message.body)
+        }
+        return true
     }
 }

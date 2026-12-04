@@ -14,6 +14,8 @@ class CreateHikeImpl(
     private val trailFacade: TrailFacade
 ) : CreateHike {
     override fun createHike(command: CreateHikeDto): UUID {
-        TODO("Implémentation du cas d'utilisation à venir")
+        val trail = trailFacade.getTrail(command.trailId)
+        val organizer = memberFacade.getHiker(command.organizerId)
+        return hikeFacade.createHike(command, trail, organizer)
     }
 }

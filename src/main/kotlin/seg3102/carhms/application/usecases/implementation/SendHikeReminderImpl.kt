@@ -23,6 +23,27 @@ class SendHikeReminderImpl(
     private val emailService: EmailService
 ) : SendHikeReminder {
     override fun sendHikeReminder(command: SendHikeReminderDto): ReminderResultDto {
-        TODO("Implémentation du cas d'utilisation à venir")
+        val hike = hikeFacade.recordReminderSent(command.hikeId)
+        val trail = trailFacade.getTrail(hike.trailId)
+        val forecast: WeatherForecast? = try {
+            weatherService.forecast(trail.startLocation, hike.schedule.startDateTime.toLocalDate())
+        } catch (e: WeatherServiceUnavailableException) {
+            null
+        }
+        val message = notificationFacade.composeReminder(
+            ReminderDetails(hike.title, hike.schedule.startDateTime, trail.name, trail.startLocation.toString()),
+            forecast
+        )
+        val confirmed = hike.confirmedRegistrations()
+        confirmed.forEach { registration ->
+            val hiker = memberFacade.getHiker(registration.hikerId)
+            emailService.send(hiker.email, message.subject, message.body)
+        }
+        return ReminderResultDto(
+            hikeId = hike.id,
+            emailsSentCount = confirmed.size,
+            weatherWarningIncluded = message.includesWeatherWarning,
+            weatherForecastSummary = forecast?.summary
+        )
     }
 }

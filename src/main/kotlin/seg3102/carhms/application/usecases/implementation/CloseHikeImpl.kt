@@ -15,6 +15,15 @@ class CloseHikeImpl(
     private val emailService: EmailService
 ) : CloseHike {
     override fun closeHike(command: CloseHikeDto): Boolean {
-        TODO("Implémentation du cas d'utilisation à venir")
+        val expiredHikerIds = hikeFacade.closeHike(command.hikeId, command.closedBy)
+        if (expiredHikerIds.isNotEmpty()) {
+            val hike = hikeFacade.getHike(command.hikeId)
+            val message = notificationFacade.composeWaitlistExpiredNotice(hike.title)
+            expiredHikerIds.forEach { hikerId ->
+                val hiker = memberFacade.getHiker(hikerId)
+                emailService.send(hiker.email, message.subject, message.body)
+            }
+        }
+        return true
     }
 }

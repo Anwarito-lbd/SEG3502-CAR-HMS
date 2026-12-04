@@ -17,6 +17,14 @@ class CancelHikeImpl(
     private val emailService: EmailService
 ) : CancelHike {
     override fun cancelHike(command: CancelHikeDto): Boolean {
-        TODO("Implémentation du cas d'utilisation à venir")
+        val byAdministrator = identityFacade.isAdministrator(command.cancelledBy)
+        val affectedHikerIds = hikeFacade.cancelHike(command.hikeId, command.cancelledBy, command.reason, byAdministrator)
+        val hike = hikeFacade.getHike(command.hikeId)
+        val message = notificationFacade.composeCancellationNotice(hike.title, command.reason)
+        affectedHikerIds.forEach { hikerId ->
+            val hiker = memberFacade.getHiker(hikerId)
+            emailService.send(hiker.email, message.subject, message.body)
+        }
+        return true
     }
 }
