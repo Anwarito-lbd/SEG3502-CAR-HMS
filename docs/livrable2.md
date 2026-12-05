@@ -1091,5 +1091,5 @@ Ordre suivi (TDD) : le workflow, les définitions d'étapes, les stubs et des im
 
 | Exécution | Lien |
 |---|---|
-| Première exécution : tous les contrats échouent | `<LIEN_EXECUTION_ECHEC>` |
-| Exécution où tous les tests réussissent | `<LIEN_EXECUTION_SUCCES>` |
+| Première exécution : tous les contrats échouent | `https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions/runs/47470794492` |
+| Exécution où tous les tests réussissent | `https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions/runs/47471028072` |
