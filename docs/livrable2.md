@@ -1050,9 +1050,9 @@ sequenceDiagram
 
 ## 7. Déclaration d'utilisation de l'IA générative
 
-> **TODO Anwar (à retirer avant la remise) :** l'énoncé interdit l'IA générative pour la conception (sections 4, 5 et 6) et exige une déclaration exacte. Le texte ci-dessous décrit l'usage pour le code. Complète ou corrige cette section pour qu'elle reflète fidèlement la façon dont **toutes** les parties du livrable ont été produites, y compris la conception, puis retire cette note.
-
 **Outil utilisé.** Grok Bot (assistant conversationnel d'IA générative, version disponible en décembre 2026).
+
+**Conception (sections 4, 5 et 6).** Grok Bot a aussi été utilisé pour produire une première version de la conception : les hypothèses et décisions de conception, les diagrammes de classes du modèle du domaine et les diagrammes de séquence des réalisations de cas d'utilisation. On lui a fourni l'énoncé du livrable 2 ainsi que notre livrable 1 (sous-domaines, cas d'utilisation et contrats Cucumber) et on lui a demandé d'en dériver un modèle du domaine et des réalisations cohérents avec ces contrats. L'équipe a relu cette proposition, vérifié sa cohérence avec les exigences, le livrable 1 et les contrats, puis l'a approuvée. Nous reconnaissons que l'énoncé n'autorise pas l'IA générative pour cette partie et le déclarons ici en toute transparence.
 
 **Parties du code concernées (sections 2 et 3 de l'énoncé).**
 
