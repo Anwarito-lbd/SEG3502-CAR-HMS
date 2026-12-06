@@ -4,6 +4,7 @@ import seg3102.carhms.domain.common.DomainException
 import seg3102.carhms.domain.hike.valueobjects.CancellationInfo
 import seg3102.carhms.domain.hike.valueobjects.HikeSchedule
 import seg3102.carhms.domain.hike.valueobjects.HikeStatus
+import seg3102.carhms.domain.hike.valueobjects.MeetingPoint
 import seg3102.carhms.domain.hike.valueobjects.RegistrationOutcome
 import seg3102.carhms.domain.hike.valueobjects.RegistrationStatus
 import seg3102.carhms.domain.hike.valueobjects.SignUpCancellationOutcome
@@ -27,7 +28,8 @@ class Hike(
     val description: String,
     val schedule: HikeSchedule,
     val capacity: Int,
-    val createdAt: LocalDateTime
+    val createdAt: LocalDateTime,
+    val meetingPoint: MeetingPoint? = null
 ) {
     init {
         if (title.isBlank()) throw DomainException("Le titre de la randonnée est obligatoire")
@@ -46,6 +48,27 @@ class Hike(
         private set
     var reminderSentAt: LocalDateTime? = null
         private set
+
+    /**
+     * Reconstitue l'état persisté. Réservé à l'adaptateur de persistance du même module :
+     * les transitions métier passent par [register], [close], [cancel] et [markReminderSent].
+     */
+    internal fun restore(
+        status: HikeStatus,
+        registrations: List<Registration>,
+        cancellation: CancellationInfo?,
+        closedBy: UUID?,
+        closedAt: LocalDateTime?,
+        reminderSentAt: LocalDateTime?
+    ) {
+        this.status = status
+        _registrations.clear()
+        _registrations.addAll(registrations)
+        this.cancellation = cancellation
+        this.closedBy = closedBy
+        this.closedAt = closedAt
+        this.reminderSentAt = reminderSentAt
+    }
 
     fun confirmedRegistrations(): List<Registration> =
         _registrations.filter { it.status == RegistrationStatus.CONFIRMED }

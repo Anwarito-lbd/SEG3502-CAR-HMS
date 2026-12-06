@@ -11,6 +11,7 @@ import seg3102.carhms.application.usecases.implementation.SignUpForHikeImpl
 import seg3102.carhms.application.usecases.implementation.UpdateHikerImpl
 import seg3102.carhms.domain.hike.entities.Hike
 import seg3102.carhms.domain.hike.facade.HikeFacadeImpl
+import seg3102.carhms.domain.hike.factories.HikeFactory
 import seg3102.carhms.domain.hike.valueobjects.HikeSchedule
 import seg3102.carhms.domain.identity.facade.IdentityFacadeImpl
 import seg3102.carhms.domain.identity.valueobjects.PasswordHash
@@ -63,7 +64,7 @@ class ContractWorld {
     val invitationCodeRepository = InMemoryInvitationCodeRepository()
     val trailRepository = InMemoryTrailRepository()
     val userAccountRepository = InMemoryUserAccountRepository()
-    val hikeFactory = StubHikeFactory()
+    val hikeFactory: HikeFactory = StubHikeFactory()
     val hikerFactory = StubHikerFactory()
     val trailFactory = StubTrailFactory()
     val userAccountFactory = StubUserAccountFactory()
@@ -72,7 +73,7 @@ class ContractWorld {
     val hikeFacade = HikeFacadeImpl(hikeRepository, hikeFactory, events, clock)
     val memberFacade = MemberFacadeImpl(hikerRepository, invitationCodeRepository, hikerFactory, events, clock)
     val trailFacade = TrailFacadeImpl(trailRepository)
-    val identityFacade = IdentityFacadeImpl(userAccountRepository)
+    val identityFacade = IdentityFacadeImpl(userAccountRepository, userAccountFactory)
     val notificationFacade = NotificationFacadeImpl()
 
     // Cas d'utilisation

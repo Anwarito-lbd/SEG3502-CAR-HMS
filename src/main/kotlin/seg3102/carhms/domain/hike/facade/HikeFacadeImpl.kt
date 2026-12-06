@@ -2,6 +2,7 @@ package seg3102.carhms.domain.hike.facade
 
 import seg3102.carhms.application.dtos.queries.CreateHikeDto
 import seg3102.carhms.application.services.DomainEventEmitter
+import seg3102.carhms.domain.common.DomainException
 import seg3102.carhms.domain.common.EntityNotFoundException
 import seg3102.carhms.domain.hike.entities.Hike
 import seg3102.carhms.domain.hike.events.HikeBecameFull
@@ -21,6 +22,7 @@ import seg3102.carhms.domain.hike.services.SignUpEligibilityPolicy
 import seg3102.carhms.domain.hike.valueobjects.HikeSchedule
 import seg3102.carhms.domain.hike.valueobjects.HikeSearchCriteria
 import seg3102.carhms.domain.hike.valueobjects.HikeStatus
+import seg3102.carhms.domain.hike.valueobjects.MeetingPoint
 import seg3102.carhms.domain.hike.valueobjects.RegistrationOutcome
 import seg3102.carhms.domain.hike.valueobjects.RegistrationStatus
 import seg3102.carhms.domain.hike.valueobjects.SignUpCancellationOutcome
@@ -55,7 +57,8 @@ class HikeFacadeImpl(
             description = hikeInfo.description,
             schedule = schedule,
             capacity = hikeInfo.capacity,
-            createdAt = now
+            createdAt = now,
+            meetingPoint = meetingPointOf(hikeInfo)
         )
         hikeRepository.save(hike)
         eventEmitter.emit(HikeCreated(hike.id, hike.organizerId, hike.trailId, now))
@@ -109,6 +112,8 @@ class HikeFacadeImpl(
         return affected.map { it.hikerId }
     }
 
+    override fun findAll(): List<Hike> = hikeRepository.findAll()
+
     override fun findOpenHikes(criteria: HikeSearchCriteria): List<Hike> =
         hikeRepository.findAll()
             .asSequence()
@@ -130,5 +135,19 @@ class HikeFacadeImpl(
         hikeRepository.save(hike)
         eventEmitter.emit(HikeReminderSent(hike.id, now))
         return hike
+    }
+
+    private fun meetingPointOf(hikeInfo: CreateHikeDto): MeetingPoint? {
+        val latitude = hikeInfo.meetingPointLatitude
+        val longitude = hikeInfo.meetingPointLongitude
+        if (latitude == null && longitude == null) return null
+        if (latitude == null || longitude == null) {
+            throw DomainException("Le point de rencontre doit avoir une latitude et une longitude")
+        }
+        return try {
+            MeetingPoint(latitude, longitude)
+        } catch (ex: IllegalArgumentException) {
+            throw DomainException(ex.message ?: "Point de rencontre invalide")
+        }
     }
 }

@@ -7,6 +7,7 @@ import io.cucumber.java.fr.Quand
 import io.cucumber.java.fr.Étantdonné
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import seg3102.carhms.application.dtos.queries.CreateHikeDto
 import seg3102.carhms.application.dtos.queries.SignUpForHikeDto
 import seg3102.carhms.domain.hike.valueobjects.HikeStatus
@@ -21,6 +22,8 @@ import java.util.UUID
 /** Définitions d'étapes du contrat create_hike.feature (UC01). */
 class CreateHikeSteps(private val world: ContractWorld) {
     private var createdHikeId: UUID? = null
+    private var expectedLatitude: Double? = null
+    private var expectedLongitude: Double? = null
     private val defaultTrail = "Sentier des Loups"
 
     private fun certify(name: String, expiry: LocalDate, level: SkillLevel) {
@@ -65,8 +68,12 @@ class CreateHikeSteps(private val world: ContractWorld) {
             startDateTime = LocalDateTime.parse(data["dateHeureDebut"]!!.trim()),
             plannedDurationMinutes = data["dureePrevueMinutes"]!!.trim().toInt(),
             registrationDeadline = LocalDateTime.parse(data["dateLimiteInscription"]!!.trim()),
-            capacity = data["capacite"]!!.trim().toInt()
+            capacity = data["capacite"]!!.trim().toInt(),
+            meetingPointLatitude = data["latitudePointRencontre"]?.trim()?.toDouble(),
+            meetingPointLongitude = data["longitudePointRencontre"]?.trim()?.toDouble()
         )
+        expectedLatitude = dto.meetingPointLatitude
+        expectedLongitude = dto.meetingPointLongitude
         world.attempt { world.createHike.createHike(dto) }
         createdHikeId = world.lastResult as UUID?
     }
@@ -84,6 +91,20 @@ class CreateHikeSteps(private val world: ContractWorld) {
     fun identifiantUnique() {
         assertNotNull(createdHikeId)
         assertEquals(1, world.hikeRepository.findAll().count { it.id == createdHikeId })
+    }
+
+    @Et("""^le point de rencontre indiqué est enregistré sur la randonnée$""")
+    fun pointDeRencontreEnregistre() {
+        val hike = world.hikeRepository.find(createdHikeId!!)
+        assertNotNull(hike)
+        val point = hike!!.meetingPoint
+        if (expectedLatitude == null && expectedLongitude == null) {
+            assertNull(point)
+        } else {
+            assertNotNull(point)
+            assertEquals(expectedLatitude, point!!.latitude)
+            assertEquals(expectedLongitude, point.longitude)
+        }
     }
 
     @Et("""^les membres peuvent désormais s'y inscrire$""")

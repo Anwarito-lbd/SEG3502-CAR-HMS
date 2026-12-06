@@ -6,4 +6,5 @@ import seg3102.carhms.domain.trail.entities.Trail
 interface TrailFacade {
     fun getTrail(trailId: String): Trail
     fun findTrailIdsByName(name: String): Set<String>
+    fun listTrails(): List<Trail>
 }

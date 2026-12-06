@@ -17,6 +17,7 @@ interface HikeFacade {
     fun closeHike(hikeId: UUID, closedBy: UUID?): List<UUID>
     fun cancelHike(hikeId: UUID, cancelledBy: UUID, reason: String, byAdministrator: Boolean): List<UUID>
     fun findOpenHikes(criteria: HikeSearchCriteria): List<Hike>
+    fun findAll(): List<Hike>
     fun getHike(hikeId: UUID): Hike
     fun recordReminderSent(hikeId: UUID): Hike
 }

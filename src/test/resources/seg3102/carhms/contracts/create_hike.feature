@@ -14,11 +14,14 @@ Fonctionnalité: Créer une randonnée (Create Hike)
       | sentier               | Sentier des Loups          |
       | dateHeureDebut        | 2026-10-30T09:30:00        |
       | dureePrevueMinutes    | 180                        |
-      | dateLimiteInscription | 2026-10-25T18:00:00        |
-      | capacite              | 15                         |
+      | dateLimiteInscription   | 2026-10-25T18:00:00        |
+      | capacite                | 15                         |
+      | latitudePointRencontre  | 45.53397                   |
+      | longitudePointRencontre | -75.94345                  |
     Alors la randonnée est enregistrée avec succès avec le statut "OPEN"
     Et un identifiant unique lui est attribué
     Et les membres peuvent désormais s'y inscrire
+    Et le point de rencontre indiqué est enregistré sur la randonnée
     Et l'événement de domaine "HikeCreated" est émis
 
   Scénario: Échec si la date limite précède de plus de 2 semaines la randonnée

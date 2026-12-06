@@ -14,5 +14,11 @@ data class HikeSummaryDto(
     val startDateTime: LocalDateTime,
     val difficulty: SkillLevel,
     val remainingSeats: Int,
-    val status: HikeStatus
+    val status: HikeStatus,
+    val trailId: String = "",
+    val meetingLatitude: Double? = null,
+    val meetingLongitude: Double? = null,
+    val registrationDeadline: LocalDateTime? = null,
+    val capacity: Int? = null,
+    val reminderSent: Boolean = false
 )

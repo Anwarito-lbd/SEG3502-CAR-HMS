@@ -25,6 +25,7 @@ class InMemoryHikerRepository : HikerRepository {
     private val hikers = linkedMapOf<UUID, Hiker>()
     override fun find(id: UUID): Hiker? = hikers[id]
     override fun findByEmail(email: String): Hiker? = hikers.values.firstOrNull { it.email.equals(email, true) }
+    override fun findAll(): List<Hiker> = hikers.values.toList()
     override fun save(hiker: Hiker): Hiker { hikers[hiker.id] = hiker; return hiker }
     fun count(): Int = hikers.size
 }
@@ -41,6 +42,7 @@ class InMemoryTrailRepository : TrailRepository {
     private val trails = linkedMapOf<String, Trail>()
     override fun find(id: String): Trail? = trails[id]
     override fun findByName(name: String): List<Trail> = trails.values.filter { it.name.equals(name, true) }
+    override fun findAll(): List<Trail> = trails.values.toList()
     override fun save(trail: Trail): Trail { trails[trail.id] = trail; return trail }
 }
 
