@@ -63,7 +63,7 @@ Les hypothèses H1 à H7 du livrable 1 restent valides (code d'invitation à usa
 - **D3 — `Registration` est une entité** (identité propre, cycle de vie CONFIRMED / WAITLISTED / CANCELLED / WAITLIST_EXPIRED) interne à l'agrégat `Hike` ; ses transitions ne sont déclenchées que par la racine (`register`, `cancelRegistration`, `close`, `cancel`).
 - **D4 — `LeaderCertification` est une entité** (identifiée par son numéro de certificat) interne à `Hiker`, multiplicité 0..1 ; la réémission d'une certification remplace la précédente. **`EmergencyContact` et `GeoPoint` sont des objets-valeurs** immuables remplacés en bloc.
 - **D5 — Nouveau statut `WAITLIST_EXPIRED`.** Ajouté à `RegistrationStatus` pour concrétiser l'hypothèse H5 du livrable 1.
-- **D6 — Références entre agrégats par identifiant.** `Hike.trailId` (1), `Hike.organizerId` (1), `Registration.hikerId` (1), `InvitationCode.usedBy` (0..1), `TrailUsageReport.trailId` (1) ; aucune référence d'objet ne traverse une frontière d'agrégat.
+- **D6 — Références entre agrégats par identifiant.** `Hike.trailId` (1), `Hike.organizerId` (1), `Registration.hikerId` (1), `InvitationCode.usedBy` (0..1), `TrailUsageReport.trailId` (1) ; aucune référence d'objet ne traverse une frontière d'agrégat. Aucune association de multiplicité « plusieurs » ne traverse une frontière d'agrégat : la relation plusieurs-à-plusieurs entre randonneurs et randonnées est portée par l'entité `Registration` (avec son `hikerId`) à l'intérieur de `Hike`, ce qui évite d'avoir à stocker un ensemble d'ids de l'autre côté.
 - **D7 — Une façade par sous-domaine.** `HikeFacade`, `MemberFacade`, `TrailFacade`, `NotificationFacade`, `IdentityFacade` et `ReportingFacade`. Les cas d'utilisation (`application.usecases.implementation`) orchestrent les façades ; une façade ne connaît pas les autres façades. Lorsqu'une règle concerne plusieurs agrégats (p. ex. la création d'une randonnée), le cas d'utilisation récupère les agrégats nécessaires par leurs façades et les passe en lecture seule à la façade qui modifie l'état.
 - **D8 — Services de domaine.** Les règles qui portent sur plusieurs agrégats sont placées dans des services de domaine sans état : `HikeCreationPolicy` (saison, sentier permis, certification valide à la date et niveau suffisant), `SignUpEligibilityPolicy` (adhésion active, D ≤ L + 1), `LiabilityWaiverPolicy` (décharge et tuteur légal pour les mineurs), `MessageComposer` (contenu des courriels) et `TrailUsageCalculator` (rapport).
 - **D9 — Objets-valeurs de résultat.** `HikeSchedule` regroupe début, durée et date limite et porte l'invariant des 2 semaines. `RegistrationOutcome` et `SignUpCancellationOutcome` décrivent le résultat d'une opération de l'agrégat (inscription créée, position, promotion, réouverture) pour que le cas d'utilisation choisisse le courriel à envoyer.
@@ -76,10 +76,30 @@ Les hypothèses H1 à H7 du livrable 1 restent valides (code d'invitation à usa
 - **D16 — Hors portée du livrable 2.** Le statut `SUSPENDED_NO_LEADER` (bonus du livrable 1) et l'avertissement lors d'une baisse du niveau d'habileté ne sont pas modélisés : ils ne figurent pas dans les postconditions des contrats. `COMPLETED` est conservé dans `HikeStatus` pour la suite.
 - **D17 — Mises à jour des contrats du livrable 1.** Dans `browse_hikes.feature`, la randonnée « Crête des Pins » sans place restante est maintenant `FULL` (elle était `OPEN`, ce qui contredisait l'invariant de capacité). Des vérifications d'événements de domaine ont été ajoutées, ainsi que trois scénarios : expiration de la liste d'attente à la fermeture, refus d'annulation par un randonneur non autorisé et refus d'un mineur sans tuteur légal.
 - **D18 — Paquetages.** Chaque sous-domaine suit la structure `entities`, `valueobjects`, `events`, `factories`, `repositories`, `services`, `facade` ; `domain.common` contient `DomainEvent` et les exceptions. Les fabriques et dépôts sont des interfaces ; leurs implémentations sont des stubs dans les sources de test (`seg3102.carhms.stubs`).
+- **D19 — Noyau partagé.** `SkillLevel` (objet-valeur du sous-domaine Membres) est réutilisé comme difficulté d'un sentier (`Trail.difficulty`), difficulté d'une randonnée (`Hike.difficulty`) et niveau maximal d'une certification, car les contrats utilisent la même échelle (BEGINNER à EXPERT) pour les trois. Les autres sous-domaines ne le référencent que par type, jamais par une entité.
+- **D20 — Notifications sans agrégat.** Le sous-domaine Notifications ne conserve rien : aucun cas d'utilisation ne lit un courriel déjà envoyé. `EmailMessage` et `ReminderDetails` sont donc des objets-valeurs calculés par `MessageComposer`, et il n'y a ni entité, ni fabrique, ni dépôt, ni événement.
+- **D21 — Rôles.** Le visiteur anonyme du livrable 1 n'a pas de compte : il n'a donc pas de `Role`. Les rôles d'un compte sont `HIKER`, `ORGANIZER` et `ADMINISTRATOR`, avec au moins un rôle par compte (invariant vérifié à la construction).
+
+### 4.3 Corrections apportées au livrable 1
+
+Les textes de départ du livrable 1 (fichiers `README.md` des paquetages `domain.*`, classes du squelette et contrats) ont été corrigés là où le modèle du livrable 2 les contredit. Les fichiers `README.md` ont été mis à jour en conséquence.
+
+| Élément du livrable 1 | Correction au livrable 2 | Raison |
+|---|---|---|
+| README du sous-domaine Membres : `InvitationCode` objet-valeur | Entité, racine de son propre agrégat | Il a un cycle de vie (émis, puis utilisé) et un dépôt (D1). |
+| README du sous-domaine Sentiers : `TrailDifficulty` (EASY à VERY_DIFFICULT) | `SkillLevel` partagé (D19) | Les contrats et la règle D ≤ L + 1 comparent sentier, randonnée et randonneur sur la même échelle. |
+| README du sous-domaine Randonnées : `Capacity` objet-valeur | Attribut `capacity : Int` ; l'invariant « strictement positif » est vérifié par `Hike` | La capacité n'a pas de comportement propre. |
+| Liste des statuts d'inscription (README) : CONFIRMED, WAITLISTED, CANCELLED | Ajout de `WAITLIST_EXPIRED` | L'hypothèse H5 et UC02 du livrable 1 prévoient ce statut terminal, absent de la liste (D5). |
+| README du sous-domaine Notifications : `EmailNotification`, ports `EmailSenderPort` et `WeatherServicePort` | `EmailMessage` (objet-valeur), `EmailService` et `WeatherService` dans `application.services` | Les services extérieurs sont des interfaces de la couche application (énoncé, section 2). |
+| README du sous-domaine Identité : `UserRole`, `HashedPassword`, `AuthToken`, rôle `VISITOR` | `Role`, `PasswordHash` ; pas de jeton ni de rôle visiteur | Les sessions relèvent de Spring Security (livrable 3) ; le visiteur n'a pas de compte (D21). |
+| README du sous-domaine Sentiers : port `NccTrailDataProvider` | Reporté au livrable 3 | Les cas d'utilisation UC01 à UC09 ne lisent que le cache local ; `TrailFactory` et `TrailRepository` couvrent la synchronisation. |
+| Classes `Hike`, `Hiker`, `Trail` du squelette (données mutables, ids générés par défaut) | Entités encapsulées, ids fournis par les fabriques, une classe par fichier dans les paquetages `entities`, `valueobjects`, etc. | Invariants protégés par les agrégats ; fabriques obligatoires pour créer les entités. |
+| UC05, étape 4 : « met en valeur » les sorties compatibles | Pour un randonneur connecté, la consultation ne retourne que les sorties compatibles (`HikeSearchCriteria.hikerSkillLevel`) | Le contrat `browse_hikes.feature` exige que « Crête des Pins » (ADVANCED) soit absente pour un débutant. |
+| Contrats | Voir D17 | Cohérence avec le modèle (FULL), événements, trois scénarios ajoutés. |
 
 ## 5. Modèle du domaine
 
-**Conventions des diagrammes.** Le stéréotype `<<Racine>>` marque l'entité racine d'un agrégat, `<<Entité>>` une entité interne et `<<Objet-valeur>>` un objet-valeur (les énumérations sont des objets-valeurs). Chaque agrégat est regroupé dans un espace de noms `Agregat...`. À l'intérieur d'un agrégat, les associations sont des agrégations UML (losange vide `o--`). Une association entre agrégats différents est une référence par identifiant : l'attribut d'id figure dans la classe et la flèche pointillée `..>` est étiquetée par cet attribut. Les classes `<<Externe>>` appartiennent à un autre sous-domaine et ne sont montrées que pour la référence. Toutes les associations portent leurs multiplicités.
+**Conventions des diagrammes.** Le stéréotype `<<Racine>>` marque l'entité racine d'un agrégat, `<<Entité>>` une entité interne et `<<Objet-valeur>>` un objet-valeur (les énumérations sont des objets-valeurs). Chaque agrégat est regroupé dans un espace de noms `Agregat...`. À l'intérieur d'un agrégat, les associations sont des agrégations UML (losange vide `o--`). Une association entre agrégats différents est une référence par identifiant : l'attribut d'id figure dans la classe et la flèche pointillée `..>` est étiquetée par cet attribut. Les classes `<<Externe>>` appartiennent à un autre sous-domaine et ne sont montrées que pour la référence. Toutes les associations portent leurs multiplicités. Le premier diagramme de chaque sous-domaine est le diagramme du modèle (concepts, agrégats, associations) ; le second diagramme présente ses éléments tactiques avec leurs stéréotypes (`<<Façade>>`, `<<Fabrique>>`, `<<Dépôt>>`, `<<Service de domaine>>`, `<<Événement de domaine>>`) et les services applicatifs (`<<Service applicatif>>`) dont ils dépendent. `SkillLevel` est un objet-valeur partagé entre les sous-domaines Membres, Randonnées et Sentiers (noyau partagé, D19).
 
 ### 5.1 Sous-domaine cœur : Gestion des randonnées et inscriptions (`domain.hike`)
 
@@ -105,20 +125,27 @@ classDiagram
             +close(closedBy, now) List~Registration~
             +cancel(reason, cancelledBy, byAdministrator, now) List~Registration~
             +markReminderSent(now)
+            +confirmedRegistrations() List~Registration~
             +waitlist() List~Registration~
             +remainingSeats() Int
+            +activeRegistrationOf(hikerId) Registration [0..1]
+            +waitlistPositionOf(hikerId) Int [0..1]
+            +isScheduledOn(date) Boolean
+            +acceptsRegistrationChanges(now) Boolean
         }
         class Registration {
             <<Entité>>
             +id : UUID
             +hikerId : UUID
             +registeredAt : LocalDateTime
+            +isActive : Boolean
         }
         class HikeSchedule {
             <<Objet-valeur>>
             +startDateTime : LocalDateTime
             +plannedDurationMinutes : Int
             +registrationDeadline : LocalDateTime
+            +endDateTime : LocalDateTime
             +isDeadlinePassed(now) Boolean
         }
         class CancellationInfo {
@@ -174,6 +201,181 @@ Objets-valeurs de service du sous-domaine (non persistés) : `RegistrationOutcom
 | Façade | `HikeFacade` / `HikeFacadeImpl` |
 | Événements | `HikeCreated`, `RegistrationConfirmed`, `HikerWaitlisted`, `HikeBecameFull`, `RegistrationCancelled`, `HikerPromotedFromWaitlist`, `HikeReopened`, `HikeClosed`, `HikeCancelled`, `HikeReminderSent` |
 
+**Éléments tactiques : façade, fabrique, dépôt, services de domaine et événements** (les événements sont émis par la façade après la sauvegarde de l'agrégat ; `DomainEvent` porte `eventId` et `occurredOn`).
+
+```mermaid
+classDiagram
+    direction LR
+    class DomainEvent {
+        <<Interface>>
+        +eventId : UUID
+        +occurredOn : LocalDateTime
+    }
+    class DomainEventEmitter {
+        <<Service applicatif>>
+        +emit(event)
+    }
+    class HikeFacade {
+        <<Façade>>
+        +createHike(hikeInfo, trail, organizer) UUID
+        +signUpHiker(hikeId, hiker) RegistrationOutcome
+        +cancelSignUp(hikeId, hikerId) SignUpCancellationOutcome
+        +closeHike(hikeId, closedBy) List~UUID~
+        +cancelHike(hikeId, cancelledBy, reason, byAdministrator) List~UUID~
+        +findOpenHikes(criteria) List~Hike~
+        +getHike(hikeId) Hike
+        +recordReminderSent(hikeId) Hike
+    }
+    class HikeFacadeImpl {
+        <<Façade>>
+    }
+    class HikeFactory {
+        <<Fabrique>>
+        +createHike(organizerId, trailId, difficulty, title, description, schedule, capacity, createdAt) Hike
+        +createRegistration(hikerId, registeredAt) Registration
+    }
+    class HikeRepository {
+        <<Dépôt>>
+        +find(id) Hike [0..1]
+        +findAll() List~Hike~
+        +save(hike) Hike
+    }
+    class HikeCreationPolicy {
+        <<Service de domaine>>
+        +check(schedule, now, trail, organizer)
+    }
+    class SignUpEligibilityPolicy {
+        <<Service de domaine>>
+        +check(hiker, hike)
+    }
+    class Hike {
+        <<Racine>>
+    }
+    class Registration {
+        <<Entité>>
+    }
+    class RegistrationOutcome {
+        <<Objet-valeur>>
+        +registration : Registration
+        +waitlistPosition : Int [0..1]
+        +hikeBecameFull : Boolean
+    }
+    class SignUpCancellationOutcome {
+        <<Objet-valeur>>
+        +cancelled : Registration
+        +promoted : Registration [0..1]
+        +hikeReopened : Boolean
+    }
+    class HikeSearchCriteria {
+        <<Objet-valeur>>
+        +trailIds : Set~String~ [0..1]
+        +date : LocalDate [0..1]
+        +difficulty : SkillLevel [0..1]
+        +hikerSkillLevel : SkillLevel [0..1]
+    }
+    class HikeCreated {
+        <<Événement de domaine>>
+        +hikeId : UUID
+        +organizerId : UUID
+        +trailId : String
+    }
+    class RegistrationConfirmed {
+        <<Événement de domaine>>
+        +hikeId : UUID
+        +registrationId : UUID
+        +hikerId : UUID
+    }
+    class HikerWaitlisted {
+        <<Événement de domaine>>
+        +hikeId : UUID
+        +registrationId : UUID
+        +hikerId : UUID
+        +position : Int
+    }
+    class HikeBecameFull {
+        <<Événement de domaine>>
+        +hikeId : UUID
+    }
+    class RegistrationCancelled {
+        <<Événement de domaine>>
+        +hikeId : UUID
+        +registrationId : UUID
+        +hikerId : UUID
+    }
+    class HikerPromotedFromWaitlist {
+        <<Événement de domaine>>
+        +hikeId : UUID
+        +registrationId : UUID
+        +hikerId : UUID
+    }
+    class HikeReopened {
+        <<Événement de domaine>>
+        +hikeId : UUID
+    }
+    class HikeClosed {
+        <<Événement de domaine>>
+        +hikeId : UUID
+        +closedBy : UUID [0..1]
+        +expiredRegistrationIds : List~UUID~
+    }
+    class HikeCancelled {
+        <<Événement de domaine>>
+        +hikeId : UUID
+        +cancelledBy : UUID
+        +reason : String
+        +cancelledRegistrationIds : List~UUID~
+    }
+    class HikeReminderSent {
+        <<Événement de domaine>>
+        +hikeId : UUID
+    }
+
+    HikeFacade <|.. HikeFacadeImpl
+    HikeFacadeImpl --> "1" HikeRepository
+    HikeFacadeImpl --> "1" HikeFactory
+    HikeFacadeImpl --> "1" HikeCreationPolicy
+    HikeFacadeImpl --> "1" SignUpEligibilityPolicy
+    HikeFacadeImpl --> "1" DomainEventEmitter
+    HikeFactory ..> Hike : crée
+    HikeFactory ..> Registration : crée
+    HikeRepository "1" ..> "0..*" Hike : stocke
+    HikeFacadeImpl ..> RegistrationOutcome : retourne
+    HikeFacadeImpl ..> SignUpCancellationOutcome : retourne
+    HikeFacadeImpl ..> HikeSearchCriteria : reçoit
+    DomainEvent <|.. HikeCreated
+    HikeFacadeImpl ..> HikeCreated : émet
+    DomainEvent <|.. RegistrationConfirmed
+    HikeFacadeImpl ..> RegistrationConfirmed : émet
+    DomainEvent <|.. HikerWaitlisted
+    HikeFacadeImpl ..> HikerWaitlisted : émet
+    DomainEvent <|.. HikeBecameFull
+    HikeFacadeImpl ..> HikeBecameFull : émet
+    DomainEvent <|.. RegistrationCancelled
+    HikeFacadeImpl ..> RegistrationCancelled : émet
+    DomainEvent <|.. HikerPromotedFromWaitlist
+    HikeFacadeImpl ..> HikerPromotedFromWaitlist : émet
+    DomainEvent <|.. HikeReopened
+    HikeFacadeImpl ..> HikeReopened : émet
+    DomainEvent <|.. HikeClosed
+    HikeFacadeImpl ..> HikeClosed : émet
+    DomainEvent <|.. HikeCancelled
+    HikeFacadeImpl ..> HikeCancelled : émet
+    DomainEvent <|.. HikeReminderSent
+    HikeFacadeImpl ..> HikeReminderSent : émet
+```
+
+| Événement | Changement d'état (postcondition) | Cas d'utilisation |
+|---|---|---|
+| `HikeCreated` | randonnée créée à l'état OPEN | UC01 |
+| `HikeClosed` | randonnée CLOSED, liste d'attente expirée | UC02 |
+| `RegistrationConfirmed` / `HikerWaitlisted` | inscription CONFIRMED ou WAITLISTED | UC03 |
+| `HikeBecameFull` | dernière place prise, randonnée FULL | UC03 |
+| `RegistrationCancelled` | inscription CANCELLED | UC04 |
+| `HikerPromotedFromWaitlist` | premier de la liste d'attente CONFIRMED | UC04 |
+| `HikeReopened` | randonnée FULL redevient OPEN | UC04 |
+| `HikeCancelled` | randonnée et inscriptions CANCELLED | UC08 |
+| `HikeReminderSent` | rappel J-1 consigné | UC09 |
+
 ### 5.2 Sous-domaine de support : Membres et certifications (`domain.member`)
 
 ```mermaid
@@ -187,6 +389,7 @@ classDiagram
             +dateOfBirth : LocalDate
             +liabilityWaiverAccepted : Boolean
             +legalGuardianName : String [0..1]
+            +fullName : String
             +updateProfile(info, contact, level)
             +changeMembershipStatus(status)
             +assignCertification(certification)
@@ -208,6 +411,7 @@ classDiagram
             +lastName : String
             +phone : String
             +homeAddress : String
+            +fullName : String
         }
         class EmergencyContact {
             <<Objet-valeur>>
@@ -238,6 +442,7 @@ classDiagram
             +issuedAt : LocalDateTime
             +usedAt : LocalDateTime [0..1]
             +usedBy : UUID [0..1]
+            +isUsed : Boolean
             +checkUsableBy(email)
             +markUsed(hikerId, at)
         }
@@ -263,6 +468,120 @@ classDiagram
 | Service de domaine | `LiabilityWaiverPolicy` |
 | Façade | `MemberFacade` / `MemberFacadeImpl` |
 | Événements | `HikerRegistered`, `InvitationCodeUsed`, `HikerProfileUpdated`, `MembershipStatusChanged`, `LeaderCertificationRegistered` |
+
+**Éléments tactiques : façade, fabrique, dépôts, service de domaine et événements**
+
+```mermaid
+classDiagram
+    direction LR
+    class DomainEvent {
+        <<Interface>>
+        +eventId : UUID
+        +occurredOn : LocalDateTime
+    }
+    class DomainEventEmitter {
+        <<Service applicatif>>
+        +emit(event)
+    }
+    class MemberFacade {
+        <<Façade>>
+        +registerHiker(hikerInfo) UUID
+        +updateHikerProfile(profileInfo) Boolean
+        +updateMembershipStatus(statusInfo) Boolean
+        +registerLeaderCertification(certificationInfo) Boolean
+        +getHiker(hikerId) Hiker
+    }
+    class MemberFacadeImpl {
+        <<Façade>>
+    }
+    class HikerFactory {
+        <<Fabrique>>
+        +createHiker(email, personalInfo, dateOfBirth, emergencyContact, skillLevel, liabilityWaiverAccepted, legalGuardianName) Hiker
+        +createLeaderCertification(certificateNumber, issueDate, expirationDate, maxOrganizerLevel, approvedBy) LeaderCertification
+    }
+    class HikerRepository {
+        <<Dépôt>>
+        +find(id) Hiker [0..1]
+        +findByEmail(email) Hiker [0..1]
+        +save(hiker) Hiker
+    }
+    class InvitationCodeRepository {
+        <<Dépôt>>
+        +findByCode(code) InvitationCode [0..1]
+        +save(invitationCode) InvitationCode
+    }
+    class LiabilityWaiverPolicy {
+        <<Service de domaine>>
+        +check(dateOfBirth, waiverAccepted, legalGuardianName, today)
+        +isMinor(dateOfBirth, today) Boolean
+    }
+    class Hiker {
+        <<Racine>>
+    }
+    class LeaderCertification {
+        <<Entité>>
+    }
+    class InvitationCode {
+        <<Racine>>
+    }
+    class HikerRegistered {
+        <<Événement de domaine>>
+        +hikerId : UUID
+        +email : String
+    }
+    class InvitationCodeUsed {
+        <<Événement de domaine>>
+        +code : String
+        +hikerId : UUID
+    }
+    class HikerProfileUpdated {
+        <<Événement de domaine>>
+        +hikerId : UUID
+    }
+    class MembershipStatusChanged {
+        <<Événement de domaine>>
+        +hikerId : UUID
+        +oldStatus : MembershipStatus
+        +newStatus : MembershipStatus
+        +changedBy : UUID
+    }
+    class LeaderCertificationRegistered {
+        <<Événement de domaine>>
+        +hikerId : UUID
+        +certificateNumber : String
+        +maxOrganizerLevel : SkillLevel
+        +approvedBy : UUID
+    }
+
+    MemberFacade <|.. MemberFacadeImpl
+    MemberFacadeImpl --> "1" HikerRepository
+    MemberFacadeImpl --> "1" InvitationCodeRepository
+    MemberFacadeImpl --> "1" HikerFactory
+    MemberFacadeImpl --> "1" LiabilityWaiverPolicy
+    MemberFacadeImpl --> "1" DomainEventEmitter
+    HikerFactory ..> Hiker : crée
+    HikerFactory ..> LeaderCertification : crée
+    HikerRepository "1" ..> "0..*" Hiker : stocke
+    InvitationCodeRepository "1" ..> "0..*" InvitationCode : stocke
+    DomainEvent <|.. HikerRegistered
+    MemberFacadeImpl ..> HikerRegistered : émet
+    DomainEvent <|.. InvitationCodeUsed
+    MemberFacadeImpl ..> InvitationCodeUsed : émet
+    DomainEvent <|.. HikerProfileUpdated
+    MemberFacadeImpl ..> HikerProfileUpdated : émet
+    DomainEvent <|.. MembershipStatusChanged
+    MemberFacadeImpl ..> MembershipStatusChanged : émet
+    DomainEvent <|.. LeaderCertificationRegistered
+    MemberFacadeImpl ..> LeaderCertificationRegistered : émet
+```
+
+| Événement | Changement d'état (postcondition) | Cas d'utilisation |
+|---|---|---|
+| `HikerRegistered` | compte randonneur créé avec adhésion ACTIVE | UC06 |
+| `InvitationCodeUsed` | code d'invitation marqué utilisé | UC06 |
+| `HikerProfileUpdated` | profil mis à jour | UC07 |
+| `MembershipStatusChanged` | statut d'adhésion modifié | UC07 |
+| `LeaderCertificationRegistered` | certification de chef de randonnée enregistrée | UC07 |
 
 ### 5.3 Sous-domaine de support : Intégration des sentiers CCN (`domain.trail`)
 
@@ -328,6 +647,38 @@ classDiagram
 | Façade | `TrailFacade` / `TrailFacadeImpl` |
 | Événements | aucun (les sentiers ne sont pas modifiés par les cas d'utilisation du livrable) |
 
+**Éléments tactiques : façade, fabrique et dépôt.** Aucun service de domaine ni événement : aucun cas d'utilisation du livrable ne modifie un sentier (catalogue en lecture seule, voir D1).
+
+```mermaid
+classDiagram
+    direction LR
+    class TrailFacade {
+        <<Façade>>
+        +getTrail(trailId) Trail
+        +findTrailIdsByName(name) Set~String~
+    }
+    class TrailFacadeImpl {
+        <<Façade>>
+    }
+    class TrailFactory {
+        <<Fabrique>>
+        +createTrail(nccId, name, type, surface, difficulty, season, sector, hasParking, startLocation, isHikingPermitted) Trail
+    }
+    class TrailRepository {
+        <<Dépôt>>
+        +find(id) Trail [0..1]
+        +findByName(name) List~Trail~
+        +save(trail) Trail
+    }
+    class Trail {
+        <<Racine>>
+    }
+    TrailFacade <|.. TrailFacadeImpl
+    TrailFacadeImpl --> "1" TrailRepository
+    TrailFactory ..> Trail : crée
+    TrailRepository "1" ..> "0..*" Trail : stocke
+```
+
 ### 5.4 Sous-domaine générique : Notifications et météo (`domain.notification`)
 
 ```mermaid
@@ -377,6 +728,51 @@ classDiagram
 
 Ce sous-domaine générique ne contient que des objets-valeurs (aucun agrégat persistant). L'envoi effectif des courriels et l'appel à l'API météo sont des services extérieurs au domaine (`EmailService`, `WeatherService` dans `application.services`). Façade : `NotificationFacade` / `NotificationFacadeImpl`.
 
+**Éléments tactiques : façade, service de domaine et services extérieurs.** Aucun agrégat, fabrique, dépôt ni événement : un courriel est un objet-valeur calculé et envoyé, jamais conservé (D20).
+
+```mermaid
+classDiagram
+    direction LR
+    class NotificationFacade {
+        <<Façade>>
+        +composeSignUpConfirmation(hikeTitle) EmailMessage
+        +composeWaitlistNotice(hikeTitle, position) EmailMessage
+        +composePromotionNotice(hikeTitle) EmailMessage
+        +composeWaitlistExpiredNotice(hikeTitle) EmailMessage
+        +composeCancellationNotice(hikeTitle, reason) EmailMessage
+        +composeReminder(details, forecast) EmailMessage
+    }
+    class NotificationFacadeImpl {
+        <<Façade>>
+    }
+    class MessageComposer {
+        <<Service de domaine>>
+    }
+    class EmailService {
+        <<Service applicatif>>
+        +send(to, subject, body)
+    }
+    class WeatherService {
+        <<Service applicatif>>
+        +forecast(location, date) WeatherForecast
+    }
+    class WeatherServiceUnavailableException {
+        <<Exception>>
+    }
+    class EmailMessage {
+        <<Objet-valeur>>
+    }
+    class WeatherForecast {
+        <<Objet-valeur>>
+    }
+    NotificationFacade <|.. NotificationFacadeImpl
+    NotificationFacadeImpl --> "1" MessageComposer
+    NotificationFacadeImpl ..> EmailMessage : retourne
+    WeatherService ..> WeatherForecast : retourne
+    WeatherService ..> WeatherServiceUnavailableException : lève en cas de panne
+    EmailService ..> EmailMessage : transmet le contenu de
+```
+
 ### 5.5 Sous-domaine générique : Authentification et sécurité (`domain.identity`)
 
 ```mermaid
@@ -416,6 +812,37 @@ classDiagram
 | Fabrique | `UserAccountFactory` |
 | Dépôt | `UserAccountRepository` : `find`, `findByEmail`, `save` |
 | Façade | `IdentityFacade` / `IdentityFacadeImpl` : `isAdministrator(userId)` |
+
+**Éléments tactiques : façade, fabrique et dépôt.** Aucun événement : le livrable ne crée ni ne modifie de compte (l'authentification est au livrable 3).
+
+```mermaid
+classDiagram
+    direction LR
+    class IdentityFacade {
+        <<Façade>>
+        +isAdministrator(userId) Boolean
+    }
+    class IdentityFacadeImpl {
+        <<Façade>>
+    }
+    class UserAccountFactory {
+        <<Fabrique>>
+        +createUserAccount(id, email, passwordHash, roles) UserAccount
+    }
+    class UserAccountRepository {
+        <<Dépôt>>
+        +find(id) UserAccount [0..1]
+        +findByEmail(email) UserAccount [0..1]
+        +save(account) UserAccount
+    }
+    class UserAccount {
+        <<Racine>>
+    }
+    IdentityFacade <|.. IdentityFacadeImpl
+    IdentityFacadeImpl --> "1" UserAccountRepository
+    UserAccountFactory ..> UserAccount : crée
+    UserAccountRepository "1" ..> "0..*" UserAccount : stocke
+```
 
 ### 5.6 Sous-domaine de support : Rapports et statistiques (`domain.reporting`)
 
@@ -463,6 +890,31 @@ classDiagram
 ```
 
 Service de domaine : `TrailUsageCalculator` ; façade : `ReportingFacade` / `ReportingFacadeImpl`. Le rapport (UC12) n'a pas de réalisation dans ce livrable ; seul son modèle est présenté.
+
+**Éléments tactiques : façade et service de domaine.** Le rapport est un modèle de lecture calculé à la demande (UC12, hors réalisation) : ni dépôt, ni fabrique, ni événement.
+
+```mermaid
+classDiagram
+    direction LR
+    class ReportingFacade {
+        <<Façade>>
+        +buildTrailUsageReport(trailId, period, records) TrailUsageReport
+    }
+    class ReportingFacadeImpl {
+        <<Façade>>
+    }
+    class TrailUsageCalculator {
+        <<Service de domaine>>
+        +compute(period, records) UsageMetrics
+    }
+    class TrailUsageReport {
+        <<Racine>>
+    }
+    ReportingFacade <|.. ReportingFacadeImpl
+    ReportingFacadeImpl --> "1" TrailUsageCalculator
+    ReportingFacadeImpl ..> TrailUsageReport : crée
+    TrailUsageCalculator ..> TrailUsageReport : alimente
+```
 
 ## 6. Réalisations des cas d'utilisation
 

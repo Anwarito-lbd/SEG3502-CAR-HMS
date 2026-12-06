@@ -19,6 +19,10 @@ class UserAccount(
     var enabled: Boolean = true
         private set
 
+    init {
+        require(roles.isNotEmpty()) { "Un compte utilisateur doit avoir au moins un rôle" }
+    }
+
     fun hasRole(role: Role): Boolean = enabled && role in roles
 
     fun grant(role: Role) { roles = roles + role }

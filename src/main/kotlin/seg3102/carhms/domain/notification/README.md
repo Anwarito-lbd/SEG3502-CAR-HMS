@@ -9,5 +9,8 @@ Ce sous-domaine prend en charge les communications asynchrones et l'intégration
 - **Courriels d'événements :** confirmation d'inscription, avis de placement en liste d'attente, avis de promotion de la liste d'attente vers place confirmée, avis d'annulation de randonnée avec motif.
 
 ## Éléments clés du modèle
-- **Entités / Objets de valeur :** `EmailNotification`, `WeatherForecast`, `WeatherCondition`.
-- **Ports / Services :** `WeatherServicePort`, `EmailSenderPort`.
+- **Aucun agrégat :** rien n'est conservé ; les courriels sont calculés puis envoyés.
+- **Objets de valeur :** `EmailMessage`, `ReminderDetails`, `WeatherForecast`, `WeatherCondition`.
+- **Service de domaine :** `MessageComposer`.
+- **Façade :** `NotificationFacade`.
+- **Services extérieurs (interfaces du paquetage `application.services`) :** `EmailService`, `WeatherService` (lève `WeatherServiceUnavailableException` en cas de panne).

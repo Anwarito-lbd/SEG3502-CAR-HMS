@@ -10,6 +10,10 @@ Ce sous-domaine soutient le domaine cœur en fournissant et gérant les informat
 - **Certification des organisateurs :** numéro de certificat de chef de randonnée, dates de délivrance et d'expiration, et niveau d'organisateur maximal autorisé.
 
 ## Éléments clés du modèle
-- **Agrégat / Entité racine :** `Hiker`
-- **Entité :** `LeaderCertification`
-- **Objets de valeur :** `SkillLevel`, `MembershipStatus`, `EmergencyContact`, `InvitationCode`.
+- **Agrégat / Entité racine :** `Hiker` (contient `EmergencyContact` et, au plus, une `LeaderCertification`).
+- **Agrégat / Entité racine :** `InvitationCode` (cycle de vie indépendant : émis, puis utilisé par un seul randonneur).
+- **Entité :** `LeaderCertification`.
+- **Objets de valeur :** `SkillLevel` (partagé avec les sous-domaines Randonnées et Sentiers), `MembershipStatus`, `EmergencyContact`, `PersonalInfo`.
+- **Service de domaine :** `LiabilityWaiverPolicy`.
+- **Fabrique / dépôts / façade :** `HikerFactory`, `HikerRepository`, `InvitationCodeRepository`, `MemberFacade`.
+- **Événements :** voir `events/MemberEvents.kt`.

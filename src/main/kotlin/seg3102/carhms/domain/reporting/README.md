@@ -8,5 +8,7 @@ Ce sous-domaine offre aux administrateurs du Club Cairn des outils analytiques s
 - **Utilité métier :** aide à la prise de décision stratégique pour le conseil d'administration du club (choix des sentiers les plus populaires, ajustement de la programmation selon les saisons, reddition de comptes).
 
 ## Éléments clés du modèle
-- **Entité / Modèle de lecture (Read Model) :** `TrailUsageReport`
-- **Objets de valeur :** `DateRange`, `UsageMetrics`.
+- **Agrégat / Entité racine (modèle de lecture) :** `TrailUsageReport`, calculé à la demande.
+- **Objets de valeur :** `DateRange`, `UsageMetrics`, `HikeUsageRecord`.
+- **Service de domaine :** `TrailUsageCalculator`.
+- **Façade :** `ReportingFacade`.
