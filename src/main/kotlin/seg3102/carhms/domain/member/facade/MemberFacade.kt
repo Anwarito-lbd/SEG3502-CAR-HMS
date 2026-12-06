@@ -14,4 +14,5 @@ interface MemberFacade {
     fun updateMembershipStatus(statusInfo: UpdateMembershipStatusDto): Boolean
     fun registerLeaderCertification(certificationInfo: RegisterCertificationDto): Boolean
     fun getHiker(hikerId: UUID): Hiker
+    fun listHikers(): List<Hiker>
 }

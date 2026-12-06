@@ -6,5 +6,6 @@ import seg3102.carhms.domain.trail.entities.Trail
 interface TrailRepository {
     fun find(id: String): Trail?
     fun findByName(name: String): List<Trail>
+    fun findAll(): List<Trail>
     fun save(trail: Trail): Trail
 }

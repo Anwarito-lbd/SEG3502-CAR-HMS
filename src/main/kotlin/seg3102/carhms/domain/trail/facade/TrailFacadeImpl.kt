@@ -10,4 +10,6 @@ class TrailFacadeImpl(private val trailRepository: TrailRepository) : TrailFacad
 
     override fun findTrailIdsByName(name: String): Set<String> =
         trailRepository.findByName(name).map { it.id }.toSet()
+
+    override fun listTrails(): List<Trail> = trailRepository.findAll().sortedBy { it.name }
 }

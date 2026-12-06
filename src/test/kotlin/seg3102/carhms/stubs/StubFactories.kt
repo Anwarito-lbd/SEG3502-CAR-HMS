@@ -4,6 +4,7 @@ import seg3102.carhms.domain.hike.entities.Hike
 import seg3102.carhms.domain.hike.entities.Registration
 import seg3102.carhms.domain.hike.factories.HikeFactory
 import seg3102.carhms.domain.hike.valueobjects.HikeSchedule
+import seg3102.carhms.domain.hike.valueobjects.MeetingPoint
 import seg3102.carhms.domain.identity.entities.UserAccount
 import seg3102.carhms.domain.identity.factories.UserAccountFactory
 import seg3102.carhms.domain.identity.valueobjects.PasswordHash
@@ -29,8 +30,10 @@ import java.util.UUID
 class StubHikeFactory : HikeFactory {
     override fun createHike(
         organizerId: UUID, trailId: String, difficulty: SkillLevel, title: String, description: String,
-        schedule: HikeSchedule, capacity: Int, createdAt: LocalDateTime
-    ): Hike = Hike(UUID.randomUUID(), organizerId, trailId, difficulty, title, description, schedule, capacity, createdAt)
+        schedule: HikeSchedule, capacity: Int, createdAt: LocalDateTime, meetingPoint: MeetingPoint?
+    ): Hike = Hike(
+        UUID.randomUUID(), organizerId, trailId, difficulty, title, description, schedule, capacity, createdAt, meetingPoint
+    )
 
     override fun createRegistration(hikerId: UUID, registeredAt: LocalDateTime): Registration =
         Registration(UUID.randomUUID(), hikerId, registeredAt)

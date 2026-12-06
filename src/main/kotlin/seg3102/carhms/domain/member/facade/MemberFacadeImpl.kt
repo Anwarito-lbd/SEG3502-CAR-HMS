@@ -110,4 +110,6 @@ class MemberFacadeImpl(
 
     override fun getHiker(hikerId: UUID): Hiker =
         hikerRepository.find(hikerId) ?: throw EntityNotFoundException("Randonneur introuvable : $hikerId")
+
+    override fun listHikers(): List<Hiker> = hikerRepository.findAll()
 }

@@ -3,6 +3,7 @@ package seg3102.carhms.domain.hike.factories
 import seg3102.carhms.domain.hike.entities.Hike
 import seg3102.carhms.domain.hike.entities.Registration
 import seg3102.carhms.domain.hike.valueobjects.HikeSchedule
+import seg3102.carhms.domain.hike.valueobjects.MeetingPoint
 import seg3102.carhms.domain.member.valueobjects.SkillLevel
 import java.time.LocalDateTime
 import java.util.UUID
@@ -17,7 +18,8 @@ interface HikeFactory {
         description: String,
         schedule: HikeSchedule,
         capacity: Int,
-        createdAt: LocalDateTime
+        createdAt: LocalDateTime,
+        meetingPoint: MeetingPoint? = null
     ): Hike
 
     fun createRegistration(hikerId: UUID, registeredAt: LocalDateTime): Registration

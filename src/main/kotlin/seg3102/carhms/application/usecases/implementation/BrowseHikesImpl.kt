@@ -30,7 +30,13 @@ class BrowseHikesImpl(
                 startDateTime = hike.schedule.startDateTime,
                 difficulty = hike.difficulty,
                 remainingSeats = hike.remainingSeats(),
-                status = hike.status
+                status = hike.status,
+                trailId = hike.trailId,
+                meetingLatitude = hike.meetingPoint?.latitude,
+                meetingLongitude = hike.meetingPoint?.longitude,
+                registrationDeadline = hike.schedule.registrationDeadline,
+                capacity = hike.capacity,
+                reminderSent = hike.reminderSentAt != null
             )
         }
     }
