@@ -1050,7 +1050,7 @@ sequenceDiagram
 
 ## 7. Déclaration d'utilisation de l'IA générative
 
-**Outil utilisé.** Grok Bot (assistant conversationnel d'IA générative, version disponible en décembre 2026).
+**Outil utilisé.** Grok Bot (assistant d'IA générative de l'application Grok Bot), utilisé du 4 au 6 décembre 2026. L'outil n'affiche pas de numéro de version de modèle.
 
 **Conception (sections 4, 5 et 6).** Grok Bot a aussi été utilisé pour produire une première version de la conception : les hypothèses et décisions de conception, les diagrammes de classes du modèle du domaine et les diagrammes de séquence des réalisations de cas d'utilisation. On lui a fourni l'énoncé du livrable 2 ainsi que notre livrable 1 (sous-domaines, cas d'utilisation et contrats Cucumber) et on lui a demandé d'en dériver un modèle du domaine et des réalisations cohérents avec ces contrats. L'équipe a relu cette proposition, vérifié sa cohérence avec les exigences, le livrable 1 et les contrats, puis l'a approuvée.
 
@@ -1075,7 +1075,7 @@ sequenceDiagram
 2. E. Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, Addison-Wesley, 2003.
 3. V. Vernon, *Implementing Domain-Driven Design*, Addison-Wesley, 2013.
 4. E. Gamma, R. Helm, R. Johnson, J. Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Addison-Wesley, 1994 (patron Façade).
-5. SEG3102-Fall2026, dépôt d'exemple `auction-system-tutorials`, branche `uc_realization`, https://github.com/SEG3102-Fall2026/auction-system-tutorials.
+5. SEG 3502, énoncé du livrable 2, automne 2026 : exemple de réalisation du domaine (dépôt `SEG3102-Fall2026/auction-system-tutorials`, branche `uc_realization`), accessible uniquement aux membres du cours.
 6. Équipe CairnTech, *CAR-HMS — Livrable 1 : Analyse initiale du domaine et contrats Cucumber*, octobre 2026.
 7. Club Cairn, *CAR-Req-01 : Exigences du CAR-HMS*, document client du projet SEG 3502, automne 2026.
 8. Cucumber, *Gherkin Reference* et *Cucumber JVM*, https://cucumber.io/docs/.
