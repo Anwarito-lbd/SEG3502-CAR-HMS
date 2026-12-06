@@ -1089,7 +1089,10 @@ Le workflow `.github/workflows/contrats.yml` compile le projet et exécute les c
 
 Ordre suivi (TDD) : le workflow, les définitions d'étapes, les stubs et des implémentations de cas d'utilisation vides ont été fusionnés dans `main` en premier ; la première exécution enregistre l'échec de tous les contrats. Les implémentations ont ensuite été ajoutées et une nouvelle exécution montre la réussite de tous les tests. Les exécutions en échec sont conservées.
 
-| Exécution | Lien |
-|---|---|
-| Première exécution : tous les contrats échouent | `https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions/runs/47470794492` |
-| Exécution où tous les tests réussissent | `https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions/runs/47471028072` |
+Les précisions apportées ensuite au document (déclaration d'utilisation de l'IA et références) ne modifient pas le code. L'exécution la plus récente sur le dernier commit de `main` est consultable dans l'[onglet Actions](https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions) du dépôt.
+
+| Exécution | Commit testé | Lien |
+|---|---|---|
+| Première exécution : tous les contrats échouent | `271dc338a6a42b5bc16982400a655274e478727c` | https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions/runs/47470794492 |
+| Exécution où tous les tests réussissent après l'implémentation | `2555e31009a57e4e9ffb6afaa314789366980cc1` | https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions/runs/47471028072 |
+| Exécution réussie après les précisions du document (changement documentaire seulement) | `9931f603a5e887fe98839e0ac2bfc7faaa90bfa6` | https://github.com/Anwarito-lbd/SEG3502-CAR-HMS/actions/runs/47702587393 |
